@@ -27,6 +27,7 @@
     <button class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 transition">Start</button>
   </form>
   <script>
+    window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
     const form = document.getElementById("form");
     const err = document.getElementById("error");
     form.addEventListener("submit", async (e) => {

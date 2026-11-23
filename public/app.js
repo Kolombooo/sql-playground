@@ -195,3 +195,6 @@ $("reset").addEventListener("click", async () => {
   paint();
   loadSchema();
 })();
+
+// Coming back via the back button can restore a stale page from the browser's back/forward cache.
+window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });

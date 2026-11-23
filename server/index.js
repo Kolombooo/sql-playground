@@ -28,6 +28,12 @@ const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "100kb" }));
 
+// Never let the browser reuse API responses.
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
 // ---------- cookies ----------
 function parseCookies(req) {
   const out = {};
@@ -220,10 +226,13 @@ app.post("/api/reset", requireDb, async (req, res) => {
 });
 
 // ---------- pages ----------
+// "/" shows the login page or the app depending on the cookie, so it must never be cached.
 app.get("/", (req, res) => {
+  res.set({ "Cache-Control": "no-store", Vary: "Cookie" });
   res.sendFile(path.join(pub, currentDb(req) ? "app.html" : "login.html"));
 });
-app.use(express.static(pub, { index: false, extensions: [] }));
+// Static files: always revalidate (cheap 304s via ETag) so updates show up immediately.
+app.use(express.static(pub, { index: false, extensions: [], setHeaders: (res) => res.set("Cache-Control", "no-cache") }));
 
 provision()
   .then(() => app.listen(PORT, () => console.log(`SQL playground listening on :${PORT}`)))
